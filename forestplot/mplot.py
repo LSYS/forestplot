@@ -22,7 +22,11 @@ from forestplot.graph_utils import (  # draw_ci,; draw_est_markers,; draw_pval_r
     format_xticks,
     remove_ticks,
 )
-from forestplot.mplot_dataframe_utils import insert_group_model, make_multimodel_tableheaders
+from forestplot.mplot_dataframe_utils import (
+    align_model_rows,
+    insert_group_model,
+    make_multimodel_tableheaders,
+)
 from forestplot.mplot_graph_utils import (
     mdraw_ci,
     mdraw_est_markers,
@@ -315,8 +319,12 @@ def _mpreprocess_dataframe(
     pd.core.frame.DataFrame
         Dataframe with additional columns for plotting.
     """
+    if models is not None:
+        dataframe = dataframe[dataframe[model_col].isin(models)].copy()
     if groupvar is not None:
         dataframe = sort_groups(dataframe, groupvar=groupvar, group_order=group_order)
+    dataframe = align_model_rows(dataframe, varlabel, model_col, groupvar)
+    if groupvar is not None:
         dataframe = insert_group_model(
             dataframe=dataframe, groupvar=groupvar, varlabel=varlabel, model_col=model_col
         )
