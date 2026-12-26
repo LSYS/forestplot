@@ -55,7 +55,7 @@ def sort_groups(
             pd.core.frame.DataFrame	ordered by order in 'group_order'.
     """
     dataframe[groupvar] = pd.Categorical(dataframe[groupvar], group_order)
-    dataframe.sort_values(groupvar, inplace=True)
+    dataframe.sort_values(groupvar, kind="mergesort", inplace=True)
     return dataframe
 
 

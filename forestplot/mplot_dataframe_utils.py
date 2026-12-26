@@ -6,6 +6,23 @@ from forestplot.dataframe_utils import insert_empty_row
 from forestplot.text_utils import _get_max_varlen
 
 
+def align_model_rows(
+    dataframe: pd.DataFrame, varlabel: str, model_col: str, groupvar: Optional[str]
+) -> pd.DataFrame:
+    """Give every model the same variable order, leaving missing estimates blank."""
+    keys = [varlabel] if groupvar is None else [groupvar, varlabel]
+    # Label repeats within a model are distinct rows in their original order.
+    occurrence = dataframe.groupby([model_col] + keys, sort=False, observed=True).cumcount()
+    indexed = dataframe.set_index(keys + [occurrence])
+    order = indexed.index.unique()
+    aligned = []
+    for model, rows in indexed.groupby(model_col, sort=False, observed=True):
+        rows = rows.reindex(order)
+        rows[model_col] = model
+        aligned.append(rows.reset_index(level=keys))
+    return pd.concat(aligned, ignore_index=True)[dataframe.columns]
+
+
 def insert_group_model(
     dataframe: pd.core.frame.DataFrame, groupvar: str, varlabel: str, model_col: str
 ) -> pd.core.frame.DataFrame:
