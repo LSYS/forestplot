@@ -585,8 +585,10 @@ def format_xticks(
         xlowerlimit = dataframe[ll].min()
         xupperlimit = dataframe[hl].max()
     else:
-        xlowerlimit = 1.1 * dataframe[estimate].min()
-        xupperlimit = 1.1 * dataframe[estimate].max()
+        xmin = dataframe[estimate].min()
+        xmax = dataframe[estimate].max()
+        xlowerlimit = xmin - abs(0.1 * xmin)
+        xupperlimit = xmax + abs(0.1 * xmax)
     ax.set_xlim(xlowerlimit, xupperlimit)
     if xticks is not None:
         ax.set_xticks(xticks)
