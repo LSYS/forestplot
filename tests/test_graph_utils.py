@@ -3,6 +3,7 @@ import warnings
 warnings.filterwarnings("ignore")
 import matplotlib.pyplot as plt
 import pandas as pd
+import pytest
 from matplotlib.pyplot import Axes
 
 from forestplot.graph_utils import (
@@ -247,6 +248,19 @@ def test_format_xticks():
     data_xmin, data_xmax = input_df.ll.min(), input_df.hl.max()
     assert ax_xmin <= data_xmin
     assert ax_xmax <= data_xmax
+
+
+@pytest.mark.parametrize("estimates", [[100, 101, 102], [-102, -101, -100], [4, 4]])
+def test_format_xticks_keeps_estimates_visible_without_intervals(estimates):
+    df = pd.DataFrame({"estimate": estimates})
+    fig, ax = plt.subplots()
+    try:
+        format_xticks(df, estimate="estimate", ll=None, hl=None, xticks=None, ax=ax)
+        left, right = ax.get_xlim()
+        assert left < min(estimates)
+        assert right > max(estimates)
+    finally:
+        plt.close(fig)
 
 
 def test_draw_alt_row_colors():
